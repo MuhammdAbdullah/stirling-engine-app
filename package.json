@@ -1,6 +1,6 @@
 {
   "name": "stirling-engine-monitor",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "description": "A simple Electron app for monitoring Stirling Engine temperature data with Chart.js",
   "homepage": "https://github.com/MuhammdAbdullah/stirling-engine-app",
   "main": "main.js",

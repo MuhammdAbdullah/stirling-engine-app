@@ -2,7 +2,7 @@
 
 A cross-platform Electron desktop application for real-time control and monitoring of a Stirling thermodynamic engine. Displays live P-V diagrams, pressure/volume/temperature/RPM charts, and provides heater and auxiliary output control.
 
-**Version:** 1.3.2
+**Version:** 1.3.3
 
 ## Features
 
