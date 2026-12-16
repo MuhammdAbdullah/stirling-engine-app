@@ -51,7 +51,8 @@
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
         </label>
-        <img id="app-logo" src="assets/Matrix 2024 White_Thermodynamics.png" alt="Matrix" class="h-[26px] w-auto object-contain shrink-0">
+        <img id="app-logo-dark" src="assets/Matrix 2024 White_Thermodynamics.png" alt="Matrix" class="app-logo-themed h-[26px] w-auto object-contain shrink-0">
+        <img id="app-logo-light" src="assets/Matrix 2024_Thermodynamics.png" alt="Matrix" class="app-logo-themed h-[26px] w-auto object-contain shrink-0">
       </div>
 
       <div class="navbar-center">
@@ -64,10 +65,7 @@
       </div>
 
       <div class="navbar-end">
-        <select id="themeSelector" class="select select-bordered select-xs max-w-24">
-          <option value="light">Light</option>
-          <option value="dark" selected>Dark</option>
-        </select>
+        <button id="themeSelector" type="button" value="dark" class="btn btn-outline btn-xs w-16" aria-label="Toggle light / dark theme">Dark</button>
       </div>
     </div>
 
@@ -81,12 +79,6 @@
 
         <!-- ── MAIN VIEW (hidden when admin panel is active) ── -->
         <div id="main-view" class="flex flex-col flex-1 min-h-0 overflow-hidden">
-
-        <!-- TAB BAR -->
-        <div id="main-tab-bar" class="flex items-stretch h-9 min-h-9 bg-base-200 border-b border-base-300 px-2.5 gap-0.5 shrink-0" role="tablist">
-          <button class="tab-btn tab-btn-active" data-tab="main" role="tab" aria-selected="true">Main App</button>
-          <button class="tab-btn" data-tab="curriculum" role="tab" aria-selected="false">Curriculum</button>
-        </div>
 
       <!-- 3-PANEL BODY: charts (centre) + controls (right) -->
       <div id="app-body" class="flex flex-1 overflow-hidden min-h-0">
@@ -103,11 +95,7 @@
                 <canvas id="pvChart"></canvas>
                 <div id="workDisplay" class="absolute top-1.5 right-2 bg-base-100/85 rounded px-2 py-0.5 text-[0.72rem] flex items-center gap-1 z-10">
                   Work:&nbsp;<span id="workValue">--</span>
-                  <select id="workUnit" class="bg-base-100 text-base-content border-0 text-[0.72rem] cursor-pointer p-0 px-0.5">
-                    <option value="J">J</option>
-                    <option value="mJ">mJ</option>
-                    <option value="uJ">µJ</option>
-                  </select>
+                  <span id="workUnit">µJ</span>
                 </div>
                 <div class="absolute top-1.5 left-2 bg-base-100/85 rounded px-2 py-0.5 text-[0.72rem] flex items-center gap-1 z-10">
                   <span class="text-base-content/70">Points:</span>
@@ -190,7 +178,7 @@
                 <div class="card-body p-5">
                   <h2 class="card-title text-secondary">The Thermodynamic Cycle</h2>
                   <p style="font-size:0.88rem;color:oklch(var(--bc)/0.7);margin-bottom:12px;">
-                    The ideal Stirling cycle consists of four processes. You can observe each phase in the live P-V diagram on the Main App tab.
+                    The ideal Stirling cycle consists of four processes. You can observe each phase in the live P-V diagram on the Control tab.
                   </p>
                   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
                     <div class="flex gap-3 items-start">
@@ -223,7 +211,7 @@
                   </p>
                   <div class="alert alert-info mt-3" style="font-size:0.82rem;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    Tip: Switch to the <strong>Main App</strong> tab and raise the heater setpoint to 60°C to see a well-developed P-V loop.
+                    Tip: Switch to the <strong>Control</strong> tab and raise the heater setpoint to 60°C to see a well-developed P-V loop.
                   </div>
                 </div>
               </div>
@@ -328,34 +316,44 @@
               Heater ON
             </button>
 
-            <div class="heater-slider-wrapper mb-1" style="display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;">
-              <input id="heaterSlider" type="range" min="20" max="70" value="20" class="range range-primary range-sm" style="width:100%;">
-              <div style="display:flex;align-items:center;gap:4px;">
-                <input type="text" id="heaterValue" class="input input-bordered text-right text-[0.85rem]" style="width:52px;" value="20">
-                <span class="text-[0.78rem] text-base-content/52">°C</span>
-              </div>
+            <div class="heater-slider-wrapper se-slider-wrapper mb-1">
+              <label class="se-slider-label">Setpoint 
+                <span class="value-edit">
+                  <span class="value-field">
+                    <input type="number" id="heaterValue" class="value-input" min="20" max="70" step="1" value="20" aria-label="Heater setpoint value">
+                    <span class="value-unit">°C</span>
+                  </span>
+                  <span class="value-steppers">
+                    <button type="button" class="step-btn" data-step-target="heaterValue" data-step="1" tabindex="-1" aria-label="Increase heater setpoint"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    <button type="button" class="step-btn" data-step-target="heaterValue" data-step="-1" tabindex="-1" aria-label="Decrease heater setpoint"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  </span>
+                </span>
+                <input id="heaterSlider" type="range" min="20" max="70" value="20" class="se-range">
+              </label>
             </div>
 
-            <div class="flex justify-between text-[0.59rem] text-base-content/40 mb-1.5" style="padding-right:80px">
-              <span>20°C</span><span>45°C</span><span>70°C</span>
-            </div>
           </div>
 
           <!-- LOAD CONTROL -->
           <div class="px-3.5 py-2.5 border-b border-base-300">
             <p class="text-[0.65rem] font-bold uppercase tracking-[0.08em] text-base-content/40 mt-0 mb-2">Load Control</p>
 
-            <div class="slider-wrapper mb-1" style="display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;">
-              <input id="auxSlider" type="range" min="0" max="100" value="0" class="range range-secondary range-sm" style="width:100%;">
-              <div style="display:flex;align-items:center;gap:4px;">
-                <input type="text" id="auxValue" class="input input-bordered text-right text-[0.85rem]" style="width:52px;" value="0">
-                <span class="text-[0.78rem] text-base-content/52">%</span>
-              </div>
+            <div class="slider-wrapper se-slider-wrapper mb-1">
+              <label class="se-slider-label">Load 
+                <span class="value-edit">
+                  <span class="value-field">
+                    <input type="number" id="auxValue" class="value-input" min="0" max="100" step="1" value="0" aria-label="Load value">
+                    <span class="value-unit">%</span>
+                  </span>
+                  <span class="value-steppers">
+                    <button type="button" class="step-btn" data-step-target="auxValue" data-step="1" tabindex="-1" aria-label="Increase load"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    <button type="button" class="step-btn" data-step-target="auxValue" data-step="-1" tabindex="-1" aria-label="Decrease load"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  </span>
+                </span>
+                <input id="auxSlider" type="range" min="0" max="100" value="0" class="se-range">
+              </label>
             </div>
 
-            <div class="flex justify-between text-[0.59rem] text-base-content/40 mb-1.5" style="padding-right:80px">
-              <span>0%</span><span>50%</span><span>100%</span>
-            </div>
           </div>
 
           <!-- SWEEP -->
@@ -381,7 +379,7 @@
             <p class="text-[0.65rem] font-bold uppercase tracking-[0.08em] text-base-content/40 mt-0 mb-2">Actions</p>
             <div class="flex gap-1.5 items-center mb-1.5">
               <button id="csvToggle" class="btn btn-sm csv-idle flex-1">Start CSV Save</button>
-              <button id="calibrationButton" class="btn btn-sm btn-outline">Calibrate</button>
+              <button id="calibrationButton" class="btn btn-sm btn-outline">Zero</button>
             </div>
             <button id="clearButton" class="btn btn-sm btn-outline btn-warning w-full">Clear Graphs</button>
           </div>
@@ -401,8 +399,7 @@
         <!-- Admin Tab Bar -->
         <div class="bg-base-200 border-b border-base-300 flex-shrink-0 px-2 py-1">
           <div class="flex flex-wrap items-center gap-y-1">
-            <button id="adminBackBtn" class="btn btn-sm btn-primary gap-1 flex-shrink-0 mr-2">← Main App</button>
-            <button class="tab-button btn btn-ghost btn-sm rounded-none border-b-2 border-primary active whitespace-nowrap"
+            <button class="tab-button btn btn-ghost btn-sm rounded-none border-b-2 border-transparent active whitespace-nowrap"
                     onclick="switchAdminTab('dashboard', this)">📊 Dashboard</button>
             <button class="tab-button btn btn-ghost btn-sm rounded-none border-b-2 border-transparent whitespace-nowrap"
                     onclick="switchAdminTab('bootloader', this)">🔧 Bootloader</button>
@@ -583,15 +580,14 @@
     <div class="drawer-side z-30">
       <label for="drawer-toggle" class="drawer-overlay"></label>
       <aside id="se-sidebar" class="bg-base-200 border-r border-base-300 w-[218px] min-h-full flex flex-col">
-        <ul class="menu p-2 flex-1 overflow-y-auto gap-0.5">
-          <li class="menu-title text-[0.64rem] tracking-widest">Navigation</li>
+        <ul class="menu p-3 flex-1 overflow-y-auto gap-1 w-full">
 
           <li id="nav-main">
             <a class="nav-item active text-[0.81rem]" data-page="main">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
               </svg>
-              Main App
+              Control
             </a>
           </li>
 
@@ -605,16 +601,13 @@
             </a>
           </li>
 
-          <li class="divider my-1"></li>
-          <li class="menu-title text-[0.64rem] tracking-widest">System</li>
-
           <li id="adminButton">
             <a class="nav-item text-[0.81rem]">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
                 <circle cx="12" cy="12" r="3"/>
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
               </svg>
-              Admin Panel
+              Admin
             </a>
           </li>
         </ul>
@@ -631,16 +624,21 @@
        ========================================================= -->
 
   <div id="passwordModal" class="password-modal">
-    <div class="bg-base-100 border border-base-300 rounded-xl p-6 min-w-[300px] max-w-[90vw] flex flex-col gap-3">
-      <h3 class="text-base font-bold m-0">Admin Access</h3>
-      <p class="m-0 text-[0.84rem] text-base-content/70">Enter password to access the admin panel:</p>
-      <input type="password" id="passwordInput" placeholder="Enter password" autocomplete="current-password"
-             class="input input-bordered w-full">
-      <div class="flex justify-end gap-2">
-        <button id="passwordCancelBtn" class="btn btn-ghost btn-sm">Cancel</button>
-        <button id="passwordSubmitBtn" class="btn btn-primary btn-sm">Submit</button>
+    <div class="pw-card" role="dialog" aria-labelledby="pwTitle">
+      <h3 id="pwTitle" class="pw-title">Admin Password Required</h3>
+      <p class="pw-sub">Enter the Admin password to unlock calibration, bootloader, and diagnostic controls.</p>
+      <div class="pw-field">
+        <input type="password" id="passwordInput" placeholder="Password" autocomplete="current-password" class="pw-input">
+        <button type="button" id="passwordEye" class="pw-eye" aria-label="Show password">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
       </div>
-      <div id="passwordError" class="text-error text-[0.80rem] text-center" style="display:none;">Incorrect password!</div>
+      <div id="passwordCaps" class="pw-warn" style="display:none;">&#9888; Caps Lock is on</div>
+      <div id="passwordError" class="pw-error" style="display:none;">Incorrect password!</div>
+      <div class="pw-actions">
+        <button id="passwordCancelBtn" type="button" class="pw-btn pw-cancel">Cancel</button>
+        <button id="passwordSubmitBtn" type="button" class="pw-btn pw-submit">Unlock</button>
+      </div>
     </div>
   </div>
 
@@ -676,14 +674,120 @@
        DaisyUI defaults drawer-side to position:fixed (full viewport).
        Overriding to absolute makes it relative to the .drawer container,
        which sits below the navbar in the flex column. */
+    /* Push layout: sidebar sits in the flex row next to the content, so opening
+       it squeezes the charts and closing it gives the space back. */
+    .drawer.relative {
+      display: flex;
+      flex-direction: row;
+    }
+    .drawer.relative .drawer-content {
+      order: 2;
+      flex: 1 1 0;
+      min-width: 0;
+      grid-column: auto;
+    }
     .drawer.relative .drawer-side {
-      position: absolute;
+      order: 1;
+      position: relative;
+      inset: auto;
+      grid-column: auto;
+      grid-row: auto;
       height: 100%;
+      width: 0;
+      flex: 0 0 auto;
+      overflow: hidden;
+      pointer-events: auto;
+      transition: width 200ms ease;
+    }
+    .drawer.relative .drawer-side > .drawer-overlay { display: none; }
+    .drawer.relative > .drawer-toggle:checked ~ .drawer-side {
+      width: 218px;
+      overflow-y: auto;
+    }
+    .drawer.relative .drawer-side > aside { flex-shrink: 0; position: relative; z-index: 1; }
+    /* DaisyUI gives the panel its own 300ms slide + fade/visibility delays, which made it
+       lag behind the 200ms width animation (and the charts). Use one shared timing. */
+    .drawer.relative .drawer-side {
+      opacity: 1;
+      visibility: visible;
+      transition: width 200ms ease;
+    }
+    .drawer.relative .drawer-side > :not(.drawer-overlay) {
+      transition: translate 200ms ease;
     }
 
-    /* Hide burger button and block sidebar when admin panel is active */
-    [data-admin-mode="true"] .drawer-button { display: none !important; }
-    [data-admin-mode="true"] .drawer-side   { display: none !important; }
+    /* < 768px: sidebar overlays the content with a dimmed backdrop (tap to close);
+       >= 768px: it is in-flow and pushes/squeezes the main content. */
+    @media (max-width: 767px) {
+      .drawer.relative .drawer-side {
+        position: absolute;
+        top: 0; left: 0; bottom: 0;
+        z-index: 50;
+        transition: width 200ms ease;
+        pointer-events: none;
+      }
+      .drawer.relative > .drawer-toggle:checked ~ .drawer-side {
+        width: 100%;
+        pointer-events: auto;
+      }
+      .drawer.relative .drawer-side > .drawer-overlay {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: rgb(0 0 0 / 0.5);
+      }
+    }
+
+
+    /* ── Heater / Load controls: label + number field + steppers, slider below ── */
+    /* <label> text on the left, .value-edit pushed right, range on its own full-width line */
+    .se-slider-label { display: flex; flex-wrap: wrap; align-items: center; row-gap: 12px; font-size: 0.85rem; font-weight: 400; color: oklch(var(--bc) / 0.9); }
+    .se-slider-label > .value-edit { margin-left: auto; }
+    .se-slider-label > .se-range { flex: 0 0 100%; }
+    .value-edit { display: inline-flex; align-items: stretch; border: 1px solid oklch(var(--bc) / 0.25); border-radius: 8px; overflow: hidden; background: oklch(var(--b1)); }
+    .value-field { display: inline-flex; align-items: center; gap: 3px; padding: 0 9px; }
+    .value-input { width: 3ch; min-width: 3ch; background: transparent; border: none; outline: none; color: inherit; text-align: right; font-size: 0.95rem; font-weight: 500; padding: 5px 0; line-height: 1.2; -moz-appearance: textfield; appearance: textfield; }
+    .value-input::-webkit-outer-spin-button, .value-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .value-unit { font-size: 0.78rem; color: oklch(var(--bc) / 0.55); }
+    .value-steppers { display: inline-flex; flex-direction: column; border-left: 1px solid oklch(var(--bc) / 0.25); }
+    .step-btn { flex: 1; width: 24px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; color: oklch(var(--bc) / 0.7); cursor: pointer; padding: 0; }
+    .step-btn + .step-btn { border-top: 1px solid oklch(var(--bc) / 0.25); }
+    .step-btn:hover { background: oklch(var(--bc) / 0.1); color: oklch(var(--bc)); }
+    .step-btn svg { width: 10px; height: 6px; }
+    .value-edit:focus-within { border-color: oklch(var(--bc) / 0.55); }
+    /* Custom purple slider: thin rounded track, light fill up to the thumb (--pct set by script),
+       big white round thumb ringed in the card colour */
+    :root, [data-theme="dark"] { --se-fill: #ffffff; --se-track: rgb(255 255 255 / 0.14); --se-thumb-core: #11151a; }
+    [data-theme="light"] { --se-fill: #1c2430; --se-track: rgb(0 0 0 / 0.14); --se-thumb-core: #ffffff; }
+    .se-range { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; padding: 0; margin: 2px 0; border-radius: 999px; outline: none; cursor: pointer;
+      /* thick filled part up to the thumb + thin unfilled track behind it (as in Wind Tunnel) */
+      background:
+        linear-gradient(var(--se-fill), var(--se-fill)) 0 0 / var(--pct, 0%) 100% no-repeat,
+        linear-gradient(var(--se-track), var(--se-track)) 0 50% / 100% 8px no-repeat; }
+    .se-range::-webkit-slider-runnable-track { height: 24px; background: transparent; }
+    .se-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--se-thumb-core); border: 3px solid var(--se-fill); box-shadow: none; cursor: pointer; }
+    .se-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px oklch(var(--bc) / 0.35); }
+
+    /* ── Admin password dialog ── */
+    .pw-card { width: 480px; max-width: 92vw; padding: 24px; border-radius: 20px; background: #fff; color: #1c2430; box-shadow: 0 20px 50px rgb(0 0 0 / .35); display: flex; flex-direction: column; gap: 10px; }
+    [data-theme="dark"] .pw-card { background: #1f242c; color: #fff; }
+    .pw-title { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .pw-sub { margin: 0 0 6px; font-size: 0.75rem; opacity: .65; }
+    .pw-field { position: relative; }
+    .pw-input { width: 100%; height: 48px; padding: 0 44px 0 16px; border-radius: 12px; border: 1px solid #c9ced6; background: transparent; color: inherit; font-size: 0.95rem; outline: none; }
+    [data-theme="dark"] .pw-input { border-color: #3d4651; background: #1a1f26; }
+    .pw-input:focus { box-shadow: 0 0 0 2px rgb(127 127 127 / .45); }
+    .pw-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: inherit; opacity: .6; cursor: pointer; display: flex; }
+    .pw-eye:hover { opacity: 1; }
+    .pw-warn { font-size: 0.75rem; color: #ea7a1a; }
+    .pw-error { font-size: 0.78rem; color: #e5484d; }
+    .pw-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    .pw-btn { height: 34px; padding: 0 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+    .pw-cancel { background: transparent; color: inherit; border: 1px solid #1c2430; }
+    [data-theme="dark"] .pw-cancel { border-color: #fff; }
+    .pw-submit { background: #7000ff; color: #fff; border: 1px solid transparent; }
+    [data-theme="dark"] .pw-submit { background: #8b6cf6; }
+    .pw-submit:hover { filter: brightness(1.1); }
 
     /* Tab bar buttons — not a DaisyUI component, hand-rolled to match design */
     .tab-btn {
@@ -705,9 +809,15 @@
     .tab-btn-active { color: oklch(var(--p)); border-bottom-color: oklch(var(--p)); }
 
     /* Nav item active state inside DaisyUI menu */
-    .nav-item.active {
-      background: oklch(var(--p) / 0.14) !important;
-      color: oklch(var(--p)) !important;
+    #se-sidebar .nav-item { border-radius: 0.6rem; padding: 0.6rem 0.75rem; font-size: 0.9rem; }
+    /* Selected item: neutral slate (no purple). Dark theme = lifted slate, light theme = dark slate pill. */
+    [data-theme="dark"] .nav-item.active {
+      background: #2a323d !important;
+      color: rgb(255 255 255 / 0.72) !important;
+    }
+    [data-theme="light"] .nav-item.active {
+      background: #2b3440 !important;
+      color: #ffffff !important;
     }
 
     /* ── Admin panel: tab content panels ── */
@@ -717,9 +827,21 @@
     #updatesTab.active,
     #settingsTab.active        { overflow-y: auto; }
 
+    /* Admin top tabs: flat, purple text + underline for the selected one (no filled background) */
+    .tab-button, .tab-button:hover, .tab-button:focus, .tab-button:active, .tab-button.active {
+      background: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+      border-top-color: transparent !important;
+      border-left-color: transparent !important;
+      border-right-color: transparent !important;
+    }
+    .tab-button:focus-visible { outline: none !important; }
+    .tab-button { border-bottom-color: transparent !important; color: oklch(var(--bc) / 0.8); font-weight: 600; }
+    .tab-button:hover { color: oklch(var(--bc)); }
     .tab-button.active {
-      border-bottom-color: oklch(var(--p)) !important;
-      color: oklch(var(--p));
+      border-bottom-color: #8b6cf6 !important;
+      color: #8b6cf6;
       font-weight: 600;
     }
 
@@ -755,6 +877,12 @@
     .update-status-message.success { background: oklch(var(--su, 0.7 0.2 150)/0.12); border-left: 3px solid oklch(var(--su, 0.7 0.2 150)); }
     .update-status-message.error   { background: oklch(var(--er, 0.65 0.22 25)/0.12);  border-left: 3px solid oklch(var(--er, 0.65 0.22 25)); }
 
+    /* ── Logo: swapped purely via CSS on [data-theme] so it is always correct
+       at first paint, independent of JS execution order/timing ── */
+    .app-logo-themed { display: none; }
+    [data-theme="dark"]  #app-logo-dark  { display: inline-block; }
+    [data-theme="light"] #app-logo-light { display: inline-block; }
+
     /* ── Navbar: < 1200px ── */
     @media (max-width: 1199px) {
       /* Navbar wraps into 2 rows; relative so logo can be centred absolutely */
@@ -774,7 +902,7 @@
       }
 
       /* Logo: pulled out of flow and centred horizontally on row 1 */
-      #app-logo {
+      .app-logo-themed {
         position: absolute;
         left: 50%;
         transform: translateX(-50%);
@@ -910,9 +1038,11 @@
         var li = navItems[key];
         if (li) {
           li.addEventListener('click', function () {
+            if (window.adminGoBack && document.documentElement.hasAttribute('data-admin-mode')) window.adminGoBack();
             switchTab(key);
+            setNavActive(key);
             var toggle = document.getElementById('drawer-toggle');
-            if (toggle) toggle.checked = false;
+            if (toggle && window.innerWidth < 768) toggle.checked = false;
           });
         }
       });
@@ -922,7 +1052,7 @@
       if (adminNavBtn) {
         adminNavBtn.addEventListener('click', function () {
           var toggle = document.getElementById('drawer-toggle');
-          if (toggle) toggle.checked = false;
+          if (toggle && window.innerWidth < 768) toggle.checked = false;
         });
       }
 
@@ -932,24 +1062,66 @@
         document.body.className = 'theme-' + theme;
         document.documentElement.setAttribute('data-theme', theme);
         localStorage.setItem('theme', theme);
-        var logoSrc = theme === 'dark'
-          ? 'assets/Matrix 2024 White_Thermodynamics.png'
-          : 'assets/Matrix 2024_Thermodynamics.png';
-        ['app-logo', 'admin-logo'].forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) el.src = logoSrc;
-        });
         if (themeSel && themeSel.value !== theme) {
           themeSel.value = theme;
           themeSel.dispatchEvent(new Event('change'));
         }
       }
       if (themeSel) {
+        var syncThemeLabel = function () {
+          themeSel.textContent = themeSel.value === 'light' ? 'Light' : 'Dark';
+        };
         themeSel.value = localStorage.getItem('theme') || 'dark';
-        themeSel.addEventListener('change', function () { applyTheme(themeSel.value); });
+        syncThemeLabel();
+        themeSel.addEventListener('change', function () { syncThemeLabel(); applyTheme(themeSel.value); });
+        themeSel.addEventListener('click', function () {
+          themeSel.value = themeSel.value === 'light' ? 'dark' : 'light';
+          themeSel.dispatchEvent(new Event('change'));
+        });
       }
 
+      // ── Slider fill: keep --pct in sync, including when renderer.js sets .value from code ──
+      (function () {
+        var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        ['heaterSlider', 'auxSlider'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          var upd = function () {
+            var min = parseFloat(el.min), max = parseFloat(el.max), v = parseFloat(desc.get.call(el));
+            el.style.setProperty('--pct', (((v - min) / (max - min)) * 100) + '%');
+          };
+          Object.defineProperty(el, 'value', {
+            get: function () { return desc.get.call(el); },
+            set: function (v) { desc.set.call(el, v); upd(); }
+          });
+          el.addEventListener('input', upd);
+          upd();
+        });
+      })();
+
+      // ── Admin password dialog: show/hide + Caps Lock hint ──
+      (function () {
+        var inp = document.getElementById('passwordInput'),
+            eye = document.getElementById('passwordEye'),
+            caps = document.getElementById('passwordCaps');
+        if (eye && inp) eye.addEventListener('click', function () {
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+          inp.focus();
+        });
+        if (inp && caps) {
+          var chk = function (e) {
+            if (e.getModifierState) caps.style.display = e.getModifierState('CapsLock') ? 'block' : 'none';
+          };
+          inp.addEventListener('keydown', chk);
+          inp.addEventListener('keyup', chk);
+          inp.addEventListener('blur', function () { caps.style.display = 'none'; });
+        }
+      })();
+
       // ── Initial state ──
+      // Sidebar starts open on wide windows (in-flow), closed on narrow ones (overlay)
+      var initToggle = document.getElementById('drawer-toggle');
+      if (initToggle && window.innerWidth >= 768) initToggle.checked = true;
       switchTab('main');
       applyTheme(localStorage.getItem('theme') || 'dark');
 
@@ -961,8 +1133,19 @@
         if (mainView)  mainView.classList.add('hidden');
         if (adminPage) adminPage.classList.remove('hidden');
         var toggle = document.getElementById('drawer-toggle');
-        if (toggle) toggle.checked = false;
+        if (toggle && window.innerWidth < 768) toggle.checked = false;
         document.documentElement.setAttribute('data-admin-mode', 'true');
+        setNavActive('admin');
+      }
+
+      // Sidebar highlight for the admin page vs. the main pages
+      function setNavActive(which) {
+        var items = { main: 'nav-main', curriculum: 'nav-curriculum', admin: 'adminButton' };
+        Object.keys(items).forEach(function (k) {
+          var li = document.getElementById(items[k]);
+          var a = li && li.querySelector('.nav-item');
+          if (a) a.classList.toggle('active', k === which);
+        });
       }
 
       window.adminGoBack = function () {

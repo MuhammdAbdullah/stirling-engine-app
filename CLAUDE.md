@@ -20,7 +20,9 @@ npm run build-linux-armv7l # Build for Raspberry Pi 1/2/Zero (ARMv7)
 npm run build-mac          # Build macOS DMG
 ```
 
-CSS source is `assets/css/input.css` → compiled to `assets/css/app.css` (uses Tailwind v4 + DaisyUI v5). Always run `build-css` before building the app if styles changed.
+CSS source is `assets/css/input.css` → compiled to `assets/css/app.css` (uses Tailwind v4 + DaisyUI v5). Always run `build-css` before building the app if styles changed. `assets/css/app.css` is committed.
+
+There is no test or lint tooling. `postinstall` runs `electron-builder install-app-deps` to rebuild native modules (`serialport`, `node-hid`). CI: `.github/workflows/build-raspberry-pi.yml`.
 
 ## Architecture
 
@@ -33,7 +35,7 @@ main.js               ← Electron main process: serial port, IPC handlers, work
 ├── preload.js            ← contextBridge: exposes safe IPC API to renderer as window.electronAPI
 ├── index.html + renderer.js  ← Main UI window
 ├── assets/css/input.css  ← Tailwind source (compiled to assets/css/app.css)
-└── admin.html + admin.js ← Password-protected admin/debug/firmware panel (password: matrix123)
+└── admin.html + admin.js ← Admin/debug/firmware panel; opened via a password prompt in renderer.js (password: matrix123, not checked in admin.js)
 ```
 
 ### Data Flow
@@ -92,13 +94,28 @@ Defined in `preload.js`, all invoke/listen calls are wrapped here — the render
 | `chooseCsvPath()` | invoke | Open save-file dialog |
 | `openAdminWindow()` | invoke | Spawn admin.html window |
 
-### Performance Considerations
+### Performance Notes
 
-- Chart updates are throttled; batch data processing is used in the renderer
-- Worker thread isolates serial parsing from the UI thread
-- GPU acceleration is disabled (`app.disableHardwareAcceleration()`) for stability on Pi
-- CSV writes are async-buffered to avoid blocking the render loop
+GPU acceleration is disabled (`app.disableHardwareAcceleration()` in `main.js`) for stability on Pi.
+
+### UI Constraints (index.html / admin.html edits)
+
+`renderer.js` is tightly coupled to the markup:
+- Elements are queried by ID — never rename IDs.
+- Modals toggle a `.show` class (not `style.display`).
+- `renderer.js` sets `body.theme-dark`/`theme-light`; a MutationObserver bridges this to `html[data-theme]` for DaisyUI.
+- Slider wrappers need both `se-slider-wrapper` and the original class (`heater-slider-wrapper` / `slider-wrapper`), since `.closest()` uses the old names.
+- admin.js depends on the `debug-tab` / `debug-tab-content` class names.
+- Dynamic classes to preserve: `.csv-idle`, `.csv-saving`, `.btn.active`, `.password-modal.show`, `.debug-tab.active`.
+
+### Auto-Update
+
+`main.js` uses `electron-updater` (`autoDownload = false`; the user is prompted before download), publishing to GitHub releases. Installer filenames must match `latest.yml` (`artifactName` in `package.json`), or updates break.
 
 ### Build Output
 
-All builds output to `dist/`. Configuration lives in `package.json` (under `"build"`) and `electron-builder.json`. ARM builds require `fpm`.
+All builds output to `dist/`. Configuration exists in both `package.json` (`"build"`) and `electron-builder.json`, and they differ (e.g. file include/exclude lists) — verify which one electron-builder actually uses before editing either. ARM builds require `fpm`.
+
+### Repo Clutter
+
+`C:Tempremote_renderer.js` (mangled filename) is a stray copy of `renderer.js` — ignore it and edit `renderer.js` only. `AGENTS.md` duplicates this file; mirror changes to both.

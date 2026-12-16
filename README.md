@@ -8,12 +8,16 @@ A cross-platform Electron desktop application for real-time control and monitori
 
 - Auto-detects hardware via USB serial (VID: `12BF`, PID: `010B`)
 - Live P-V diagram and time-series charts (pressure, volume, temperature, RPM)
-- Heater setpoint and ON/OFF control
-- Auxiliary output percentage control
+- Heater setpoint (slider or typed value with stepper buttons) and ON/OFF control
+- Load (auxiliary output) percentage control
+- Sweep control for automated load stepping
+- Curriculum page explaining the Stirling cycle
+- Light/dark theme toggle (logo switches with the theme)
+- Collapsible side navigation (Control, Curriculum, Admin) that pushes content on wide screens and overlays it on narrow ones
 - In-app firmware updates via USB HID bootloader
 - CSV data logging
-- Password-protected admin/debug panel
-- Calibration sequence support
+- Password-protected Admin panel (debug, calibration, bootloader/firmware)
+- Zero/calibration sequence support
 - Safety shutdown on app close
 - Auto-updater support (Windows NSIS installer)
 
@@ -49,6 +53,14 @@ npm run build-mac          # macOS DMG
 Build output is placed in the `dist/` directory.
 
 CSS source is `assets/css/input.css` → compiled to `assets/css/app.css`. Run `npm run build-css` before building if styles changed.
+
+## User Interface
+
+- **Control** – live charts (P-V, pressure, volume, temperature/RPM), heater and load controls, CSV logging, **Zero** (calibration) and **Clear Graphs** actions.
+- **Curriculum** – background on the thermodynamic cycle.
+- **Admin** – opened from the side menu after entering the admin password; contains the dashboard, bootloader/firmware update and diagnostics tabs. Use **← Control** to return.
+
+Screenshots are in the `img/` folder.
 
 ## Architecture
 

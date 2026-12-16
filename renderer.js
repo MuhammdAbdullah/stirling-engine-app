@@ -94,6 +94,8 @@ function initializeUI() {
         // Create a temporary span to measure text width
         const measureSpan = document.createElement('span');
         measureSpan.style.position = 'absolute';
+        measureSpan.style.top = '0';
+        measureSpan.style.left = '0';
         measureSpan.style.visibility = 'hidden';
         measureSpan.style.whiteSpace = 'nowrap';
         measureSpan.style.fontSize = window.getComputedStyle(inputElement).fontSize;
@@ -186,7 +188,7 @@ function initializeUI() {
     // Work display state (base unit: Joules)
     let currentWorkJoules = 0;
     let hasWorkValue = false;
-    let currentWorkUnit = 'J';
+    let currentWorkUnit = 'uJ'; // fixed unit (µJ); the unit dropdown was removed
 
     // Data storage for Stirling Engine
     let pressureData = [];
@@ -372,6 +374,17 @@ function initializeUI() {
         }
     }
 
+    // Up/down stepper buttons beside the value fields: move the slider and reuse its input handler
+    document.querySelectorAll('.step-btn[data-step-target]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var slider = document.getElementById(btn.getAttribute('data-step-target') === 'heaterValue' ? 'heaterSlider' : 'auxSlider');
+            if (!slider) return;
+            var next = parseInt(slider.value, 10) + parseInt(btn.getAttribute('data-step'), 10);
+            slider.value = Math.max(parseInt(slider.min, 10), Math.min(parseInt(slider.max, 10), next));
+            slider.dispatchEvent(new Event('input'));
+        });
+    });
+
     // Aux slider events
     if (auxSlider && auxValue) {
         // Set slider to 0 when app opens
@@ -425,6 +438,24 @@ function initializeUI() {
         }
     });
 
+    // Keep charts in lock-step with the sidebar's 200ms slide: resize them every
+    // frame while it animates instead of waiting for Chart.js's own deferred resize.
+    (function () {
+        // transitionrun also fires when the sidebar is closed from script (nav clicks)
+        var toggle = document.querySelector('.drawer-side');
+        if (!toggle) return;
+        toggle.addEventListener('transitionrun', function (e) {
+            if (e.target !== toggle || e.propertyName !== 'width') return;
+            var start = performance.now();
+            (function tick(now) {
+                [pvChart, pressureChart, volumeChart, timeSeriesChart].forEach(function (c) {
+                    if (c) c.resize();
+                });
+                if (now - start < 260) requestAnimationFrame(tick);
+            })(start);
+        });
+    })();
+
     function sendAuxCommand() {
         if (!window.electronAPI || !window.electronAPI.setAux) return;
         var val = Math.max(0, Math.min(100, parseInt(auxSlider ? auxSlider.value : 0)));
@@ -476,7 +507,7 @@ function initializeUI() {
         setCsvIndicator(false);
     }
     if (calibrationButton) {
-        calibrationButton.addEventListener('click', handleCalibrationClick);
+        calibrationButton.addEventListener('click', handleZeroClick);
     }
     if (zeroButton) {
         zeroButton.addEventListener('click', handleZeroClick);
@@ -617,19 +648,25 @@ function initializeUI() {
     }
 
     function handleZeroClick() {
-        // Handle Zero button click
-        // Send data with label Z and value 1, just like other data
-        if (window.electronAPI && window.electronAPI.sendZeroCalibration) {
-            window.electronAPI.sendZeroCalibration().then(function (result) {
-                // Data sent successfully - no need to show anything
-                // The data will be processed just like incoming data
-            }).catch(function (error) {
-                // Silently handle errors - don't show popup
-                console.warn('Zero calibration error:', error);
-            });
+        // One-click Zero: runs the full hardware sequence M1 -> Z1 -> N1 (no popup)
+        var api = window.electronAPI;
+        if (!api || !api.sendCalibration || !api.sendZeroCalibration || !api.sendCalibrationDone) {
+            return;
         }
-        // Note: Zero does NOT close the modal - you can click it multiple times
-        // Only the Done button closes the modal
+        var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+        api.sendCalibration()
+            .then(function () { return wait(150); })
+            .then(function () { return api.sendZeroCalibration(); })
+            .then(function () { return wait(150); })
+            .then(function () { return api.sendCalibrationDone(); })
+            .then(function (result) {
+                if (result && result.success === false) {
+                    console.warn('Zero sequence error:', result.error);
+                }
+            })
+            .catch(function (error) {
+                console.warn('Zero sequence error:', error);
+            });
     }
 
     function handleDoneClick() {
@@ -785,7 +822,7 @@ function initializeUI() {
                     const dataByte = calibrationDataBuffer[startIndex + 2];
 
                     if (dataByte === 1) {
-                        showCalibrationModal();
+                        // Popup disabled: Zero button runs the sequence without a dialog
                         calibrationDataBuffer = [];
                         break;
                     } else {
@@ -1159,6 +1196,29 @@ function initializeUI() {
         });
     }
 
+    // Round legend markers for every chart: solid dot when the series is shown,
+    // hollow ring (plus the default strike-through label) when it is hidden.
+    if (typeof Chart !== 'undefined') {
+        var legendDefaults = Chart.defaults.plugins.legend.labels;
+        var baseGenerateLabels = Chart.defaults.plugins.legend.labels.generateLabels;
+        legendDefaults.usePointStyle = true;
+        legendDefaults.pointStyle = 'circle';
+        legendDefaults.boxWidth = 12;
+        legendDefaults.boxHeight = 12;
+        legendDefaults.padding = 10;
+        legendDefaults.font = { size: 12, weight: 'normal' };
+        legendDefaults.generateLabels = function (chart) {
+            return baseGenerateLabels(chart).map(function (item) {
+                var color = item.strokeStyle && item.strokeStyle !== 'transparent' ? item.strokeStyle : item.fillStyle;
+                item.pointStyle = 'circle';
+                item.strokeStyle = color;
+                item.lineWidth = 2;
+                item.fillStyle = item.hidden ? 'transparent' : color;
+                return item;
+            });
+        };
+    }
+
     // Function to create and configure the chart
     function initializeChart() {
         const ctx = chartCanvas.getContext('2d');
@@ -1219,12 +1279,7 @@ function initializeUI() {
                     legend: {
                         display: true,
                         position: 'top',
-                        labels: {
-                            font: {
-                                size: 14,
-                                weight: 'bold'
-                            }
-                        }
+                        labels: {}
                     },
                     tooltip: {
                         backgroundColor: 'rgba(0,0,0,0.8)',
@@ -1290,7 +1345,7 @@ function initializeUI() {
                         left: 20,
                         right: 20,
                         top: 20,
-                        bottom: 30
+                        bottom: 6
                     }
                 },
                 scales: {
@@ -1337,12 +1392,7 @@ function initializeUI() {
                     legend: {
                         display: true,
                         position: 'top',
-                        labels: {
-                            font: { size: 14, weight: 'bold' },
-                            padding: 10,
-                            boxWidth: 15,
-                            boxHeight: 15
-                        }
+                        labels: {}
                     },
                     tooltip: {
                         callbacks: {
@@ -1522,7 +1572,7 @@ function initializeUI() {
                         left: 15,
                         right: 15,
                         top: 15,
-                        bottom: 20
+                        bottom: 30
                     }
                 },
                 scales: {
