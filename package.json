@@ -74,6 +74,7 @@
       "icon": "assets/apple-touch-icon.png"
     },
     "linux": {
+      "artifactName": "Matrix-Stirling-Engine-${version}-${arch}.${ext}",
       "target": [
         "AppImage",
         "deb",

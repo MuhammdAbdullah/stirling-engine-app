@@ -131,12 +131,12 @@ jobs:
 
             **Raspberry Pi ARM64** (Pi 3, 4, 5):
             - Download the `arm64` AppImage
-            - `chmod +x "Matrix Stirling Engine-"*arm64*.AppImage`
-            - `./"Matrix Stirling Engine-"*arm64*.AppImage`
+            - `chmod +x Matrix-Stirling-Engine-*arm64*.AppImage`
+            - `./Matrix-Stirling-Engine-*arm64*.AppImage`
 
             **Raspberry Pi ARMv7** (Pi 1, 2, Zero):
             - Download the `armv7l` AppImage
-            - `chmod +x "Matrix Stirling Engine-"*armv7l*.AppImage`
-            - `./"Matrix Stirling Engine-"*armv7l*.AppImage`
+            - `chmod +x Matrix-Stirling-Engine-*armv7l*.AppImage`
+            - `./Matrix-Stirling-Engine-*armv7l*.AppImage`
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
