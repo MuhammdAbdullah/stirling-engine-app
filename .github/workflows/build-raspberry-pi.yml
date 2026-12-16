@@ -27,7 +27,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libudev-dev build-essential
+          sudo apt-get install -y libudev-dev libusb-1.0-0-dev build-essential
 
       - name: Install dependencies
         run: npm install
@@ -71,7 +71,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libudev-dev build-essential
+          sudo apt-get install -y libudev-dev libusb-1.0-0-dev build-essential
 
       - name: Install dependencies
         run: npm install
